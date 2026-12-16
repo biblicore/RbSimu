@@ -1,5 +1,5 @@
 const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto'),{WebSocketServer}=require('ws');
-const page=fs.readFileSync(path.join(__dirname,'public/index.html')),rooms={};
+const page=fs.readFileSync(path.join(__dirname,'index.html')),rooms={};
 const web=http.createServer((q,r)=>{r.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});r.end(page)});
 const send=(w,m)=>w&&w.readyState===1&&w.send(JSON.stringify(m));
 const lobby=R=>R.p.forEach(p=>send(p.ws,{t:'lobby',code:R.code,me:p.id,players:R.p.map(x=>({id:x.id,name:x.name,ready:x.ready,leagues:x.leagues,on:!!x.ws}))}));
