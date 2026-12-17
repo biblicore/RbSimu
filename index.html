@@ -2934,8 +2934,10 @@ const bar=document.createElement('div');bar.id='onl';bar.style.cssText='position
 document.body.appendChild(bar);
 const btn=(t,f)=>{const b=document.createElement('button');b.className='btn';b.textContent=t;b.onclick=f;bar.appendChild(b)};
 const nm=k=>{try{return nd(k).n}catch(e){return k}};
-function paint(){bar.innerHTML='';bar.style.display=L?'':'none';document.body.style.paddingBottom=L?'180px':'';
+let min=true;function paint(){bar.innerHTML='';bar.style.display=L?'':'none';document.body.style.paddingBottom=L?'70px':'';bar.style.left=min?'auto':'8px';
  if(!L)return;
+ if(min){btn(`🌐 Sala ${L.code} ▲`,()=>{min=false;paint()});return}
+ btn('▼ Ocultar',()=>{min=true;paint()});
  const d=document.createElement('div');d.innerHTML=`<b>Sala ${L.code}</b><br>`+L.players.map(p=>`${p.on?'🟢':'⚪'} ${p.name}${p.id?'':' 👑'} ${p.ready?'✅':'⏳'} <small>${p.leagues.map(nm).join(', ')}</small>`).join('<br>');bar.appendChild(d);
  btn(me().ready?'No estoy listo':'Estoy listo',()=>tx({t:'ready'}));
  if(host()){btn('🎲 Repartir ligas',()=>tx({t:'deal',keys:cur().nats.map(n=>n.k)}));btn('✏️ Editor',()=>{});bar.lastChild.dataset.fsed=''}}
@@ -2968,11 +2970,12 @@ const _auto=auto;auto=k=>{_auto(k);if(!L)return;const n=N_(k);n.jury=noComp(n.c.
 const _save=save;save=()=>{if(!L)return _save();clearTimeout(timer);
  if(host()){_save();timer=setTimeout(()=>tx({t:'state',s:S}),200)}};
 const _start=startSeason;startSeason=()=>{if(L&&!L.players.every(p=>p.ready))return toast('Aún no están todos listos');_start()};
-document.addEventListener('click',e=>{if(!L||host()||e.target.closest('#onl,#vp'))return;
+let audK=null;document.addEventListener('click',e=>{if(!L||host()||e.target.closest('#onl,#vp'))return;
  const el=e.target.closest('[onclick]'),c=el?el.getAttribute('onclick'):'';
- const m=c.match(/^(tg|pdj|tj|auto|repStaff)\('([^']+)'/);
- if(m&&S&&cur().phase==='pre'&&me().leagues.includes(m[2])){setTimeout(()=>{const n=N_(m[2]);tx({t:'pick',k:m[2],sel:n.sel,dj:n.dj,jury:n.jury})},0);return}
- if(/^(go\(|tView|closeT|closeModal)/.test(c)||!e.target.closest('button,[onclick]'))return;
+ const o=c.match(/^audOpen\('([^']+)'/);if(o){audK=o[1];return}
+ const m=c.match(/^(tg|pdj|tj|auto|repStaff|autoStaff|clr)\('([^']+)'/),au=/^aud(Pick|Auto|Clear)\(/.test(c),k=m?m[2]:au?audK:null;
+ if(k&&S&&cur().phase==='pre'&&me().leagues.includes(k)){setTimeout(()=>{const n=N_(k);tx({t:'pick',k,sel:n.sel,dj:n.dj,jury:n.jury})},0);return}
+ if(/^(go\(|tView|closeT|closeModal|audPausa|audGrid|audBack|audClose|ficha|fsTab|buscaF|tv\(|U\.|BQ|BLIM|BREP)/.test(c)||!e.target.closest('button,[onclick]'))return;
  e.preventDefault();e.stopImmediatePropagation();toast('Eso lo controla el anfitrión (o no es tu liga)')},true);
 document.addEventListener('change',e=>{if(L&&!host()){e.stopImmediatePropagation();render()}},true);
 let W=null,num=0;
@@ -3039,4 +3042,4 @@ function repStaff(k){const prev=S.seasons[S.seasons.length-2];if(!prev||cur().ph
  cur().nats.filter(n=>!k||n.k===k).forEach(n=>{const o=prev.nats.find(x=>x.k===n.k);if(!o||!o.dj)return;
   n.dj=n.c.dj.find(d=>d.name===o.dj.name)||o.dj;n.jury=o.jury.slice(0,3).map(j=>n.c.jury.find(x=>x.name===j.name)||j)});
  save();render();toast('Staff de la temporada anterior')}
-</script><style>#aud{z-index:250!important;padding-top:0!important}#aud .top{top:0;z-index:5!important;margin:0 -14px 8px;padding:calc(8px + env(safe-area-inset-top,0px)) 8px 2px!important;background:#07070b!important;border-bottom:1px solid #2a2a36}</style></body></html>
+</script><style>#aud{z-index:250!important;padding-top:0!important}#aud .top{top:0;z-index:5!important;margin:0 -14px 8px;padding:calc(8px + env(safe-area-inset-top,0px)) 8px 2px!important;background:#07070b!important;border-bottom:1px solid #2a2a36}</style><style>body:has(#aud) #onl,body:has(#rbShow .rbs) #onl{display:none!important}</style></body></html>
